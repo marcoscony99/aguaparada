@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Água Parada | Monitoramento da dengue</title>
+</head>
+
+{% set paleta = {
+    'Verde': '#16803C',
+    'Amarelo': '#B59B00',
+    'Laranja': '#F07800',
+    'Vermelho': '#C8102E'
+} %}
+
+{% set cores_capitais = {
+    '🟢': '#16803C',
+    '🟡': '#B59B00',
+    '🟠': '#F07800',
+    '🔴': '#C8102E',
+    '⚪': '#555555'
+} %}
+
+<body style="
+    margin: 0;
+    padding: 0;
+    background-color: #f4f6f7;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #333333;
+    line-height: 1.6;
+">
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+        style="background-color: #f4f6f7;">
+
+        <tr>
+            <td align="center" style="padding: 20px 10px;">
+
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+                    style="
+                        max-width: 700px;
+                        background-color: #ffffff;
+                        border: 1px solid #e2e8eb;
+                        border-radius: 8px;
+                    ">
+
+                    <tr>
+                        <td style="padding: 24px;">
+
+                            <!-- CABEÇALHO -->
+
+                            <h1 style="
+                                color: #006D77;
+                                font-size: 30px;
+                                margin: 0;
+                                font-weight: 800;
+                            ">
+                                🦟 ÁGUA PARADA
+                            </h1>
+
+                            <p style="
+                                font-size: 17px;
+                                font-weight: bold;
+                                margin: 5px 0;
+                            ">
+                                Monitoramento da dengue no Brasil
+                            </p>
+
+                            <p style="
+                                color: #777777;
+                                font-size: 13px;
+                                margin: 5px 0 22px;
+                            ">
+                                Semana epidemiológica {{ semana_referencia }}
+                                · Extração: {{ data_extracao }}
+                            </p>
+
+                            <hr style="
+                                border: 0;
+                                border-top: 1px solid #dddddd;
+                                margin: 20px 0;
+                            ">
+
+
+                            <!-- PANORAMA NACIONAL -->
+
+                            <h2 style="
+                                color: #006D77;
+                                font-size: 19px;
+                                margin: 0 0 15px;
+                            ">
+                                PANORAMA NACIONAL
+                            </h2>
+
+                            <table role="presentation" width="100%"
+                                cellspacing="0" cellpadding="0">
+
+                                <tr>
+
+                                    {% for alerta in panorama_nacional %}
+
+                                    <td width="25%" align="center"
+                                        style="padding: 4px; vertical-align: top;">
+
+                                        <div style="
+                                            font-size: 26px;
+                                            font-weight: bold;
+                                            color: {{ paleta[alerta.nome] }};
+                                            line-height: 1.4;
+                                        ">
+                                            {{ alerta.quantidade }}
+                                        </div>
+
+                                        <div style="
+                                            height: 4px;
+                                            background-color: {{ paleta[alerta.nome] }};
+                                            margin: 6px 0;
+                                            border-radius: 2px;
+                                        "></div>
+
+                                        <div style="
+                                            font-size: 12px;
+                                            color: #555555;
+                                        ">
+                                            {{ alerta.nome }}
+                                        </div>
+
+                                    </td>
+
+                                    {% endfor %}
+
+                                </tr>
+
+                            </table>
+
+                            <p style="
+                                font-size: 12px;
+                                color: #777777;
+                                margin: 15px 0 5px;
+                            ">
+                                {{ total_localidades }} localidades classificadas
+                                · {{ total_ufs }}/27 UFs
+                            </p>
+
+                            {% if aviso_nacional %}
+
+                            <p style="
+                                font-size: 12px;
+                                color: #856404;
+                                margin: 5px 0;
+                            ">
+                                ⚠️ {{ aviso_nacional }}
+                            </p>
+
+                            {% endif %}
+
+
+                            <!-- MUNICÍPIOS EM ALERTA VERMELHO -->
+
+                            <h3 style="
+                                color: #C8102E;
+                                font-size: 16px;
+                                margin: 22px 0 10px;
+                            ">
+                                🔴 MUNICÍPIOS EM ALERTA VERMELHO
+                            </h3>
+
+                            {% if municipios_vermelhos %}
+
+                                {% for estado in municipios_vermelhos %}
+
+                                <p style="
+                                    font-size: 14px;
+                                    margin: 5px 0;
+                                ">
+                                    <a href="{{ estado.url_fonte }}"
+                                        style="
+                                            color: #006D77;
+                                            font-weight: bold;
+                                            text-decoration: underline;
+                                        ">{{ estado.uf }}</a>:
+                                    {{ estado.nomes | join(', ') }}.
+                                </p>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <p style="
+                                    font-size: 14px;
+                                    margin: 5px 0;
+                                ">
+                                    Nenhum município em alerta vermelho
+                                    nos mapas consultados.
+                                </p>
+
+                            {% endif %}
+
+                            <hr style="
+                                border: 0;
+                                border-top: 1px solid #dddddd;
+                                margin: 24px 0;
+                            ">
+
+
+                            <!-- PANORAMA DAS CAPITAIS -->
+
+                            <h2 style="
+                                color: #006D77;
+                                font-size: 19px;
+                                margin: 0 0 15px;
+                            ">
+                                PANORAMA DAS CAPITAIS
+                            </h2>
+
+                            <table role="presentation" width="100%"
+                                cellspacing="0" cellpadding="0">
+
+                                <tr>
+
+                                    {% for alerta in panorama_capitais %}
+
+                                    <td width="25%" align="center"
+                                        style="padding: 4px; vertical-align: top;">
+
+                                        <div style="
+                                            font-size: 26px;
+                                            font-weight: bold;
+                                            color: {{ paleta[alerta.nome] }};
+                                            line-height: 1.4;
+                                        ">
+                                            {{ alerta.quantidade }}
+                                        </div>
+
+                                        <div style="
+                                            height: 4px;
+                                            background-color: {{ paleta[alerta.nome] }};
+                                            margin: 6px 0;
+                                            border-radius: 2px;
+                                        "></div>
+
+                                        <div style="
+                                            font-size: 12px;
+                                            color: #555555;
+                                        ">
+                                            {{ alerta.nome }}
+                                        </div>
+
+                                    </td>
+
+                                    {% endfor %}
+
+                                </tr>
+
+                            </table>
+
+                            <p style="
+                                font-size: 12px;
+                                color: #777777;
+                                margin: 15px 0 5px;
+                            ">
+                                {{ capitais_classificadas }}/27 capitais classificadas
+                                · {{ capitais_detalhadas }} detalhadas
+                            </p>
+
+                            {% if aviso_capitais %}
+
+                            <p style="
+                                font-size: 12px;
+                                color: #856404;
+                                margin: 5px 0;
+                            ">
+                                ⚠️ {{ aviso_capitais }}
+                            </p>
+
+                            {% endif %}
+
+                            <hr style="
+                                border: 0;
+                                border-top: 1px solid #dddddd;
+                                margin: 24px 0;
+                            ">
+
+
+                            <!-- DETALHAMENTO DAS CAPITAIS -->
+
+                            {% for capital in capitais %}
+
+                            <div style="
+                                break-inside: avoid;
+                                page-break-inside: avoid;
+                            ">
+
+                                <h2 style="
+                                    font-size: 20px;
+                                    color: {{ cores_capitais.get(capital.emoji, '#555555') }};
+                                    margin: 22px 0 10px;
+                                ">
+                                    {{ capital.emoji }} {{ capital.nome }}
+                                </h2>
+
+                                {% if capital.novo_recorde %}
+
+                                <p style="
+                                    color: #C8102E;
+                                    font-weight: bold;
+                                    font-size: 14px;
+                                    margin: 5px 0;
+                                ">
+                                    🏆 Novo recorde na série disponível.
+                                </p>
+
+                                {% endif %}
+
+                                <ul style="
+                                    padding-left: 20px;
+                                    margin: 10px 0;
+                                    font-size: 14px;
+                                ">
+
+                                    <li style="margin-bottom: 6px;">
+
+                                        <strong>Estimativa semanal</strong> –
+                                        {{ capital.estimativa }} notificações
+                                        ({{ capital.incidencia }} por 100 mil habitantes)
+
+                                    </li>
+
+                                    <li style="margin-bottom: 6px;">
+
+                                        <strong>Acumulado anual</strong> –
+                                        {{ capital.acumulado }} casos prováveis
+                                        (vs. {{ capital.anterior }} em
+                                        {{ capital.ano_anterior }};
+                                        {{ capital.variacao }})
+
+                                    </li>
+
+                                    <li style="
+                                        color: #F07800;
+                                        margin-bottom: 6px;
+                                    ">
+
+                                        <strong>
+                                            Média histórica – {{ capital.media }}
+                                            casos prováveis
+                                        </strong>
+
+                                    </li>
+
+                                    <li style="
+                                        color: #C8102E;
+                                        margin-bottom: 6px;
+                                    ">
+
+                                        <strong>
+                                            {{ capital.rotulo_recorde }} –
+                                            {{ capital.recorde }}
+                                            {% if capital.ano_recorde is not none %}
+                                            casos prováveis ({{ capital.ano_recorde }})
+                                            {% endif %}
+                                        </strong>
+
+                                    </li>
+
+                                </ul>
+
+                                {% if capital.serie_incompleta %}
+
+                                <p style="
+                                    font-size: 12px;
+                                    color: #856404;
+                                    margin: 5px 0;
+                                ">
+                                    ⚠️ Série histórica com períodos incompletos.
+                                </p>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% if not loop.last %}
+
+                            <hr style="
+                                border: 0;
+                                border-top: 1px solid #eeeeee;
+                                margin: 20px 0;
+                            ">
+
+                            {% endif %}
+
+                            {% else %}
+
+                            <p style="
+                                color: #777777;
+                                font-size: 14px;
+                            ">
+                                Nenhuma capital com indicadores disponíveis
+                                atende aos critérios de exibição.
+                            </p>
+
+                            {% endfor %}
+
+
+                            <!-- RODAPÉ METODOLÓGICO -->
+
+                            <div style="
+                                background-color: #f4f6f7;
+                                border-radius: 5px;
+                                padding: 15px;
+                                margin-top: 25px;
+                                font-size: 12px;
+                                color: #666666;
+                                line-height: 1.6;
+                                break-inside: avoid;
+                                page-break-inside: avoid;
+                            ">
+
+                                <p style="margin: 0 0 8px;">
+
+                                    <strong>Fonte:</strong>
+
+                                    <a href="https://info.dengue.mat.br/"
+                                        style="color: #006D77;">InfoDengue</a>.
+
+                                    Alertas dos mapas estaduais e indicadores
+                                    extraídos ou calculados a partir da API municipal.
+
+                                </p>
+
+                                <p style="margin: 0 0 8px;">
+
+                                    {{ texto_serie_historica }}
+                                    Comparações de casos prováveis até a mesma
+                                    semana epidemiológica de cada ano.
+                                    Dados sujeitos a revisões.
+
+                                </p>
+
+                                <p style="
+                                    margin: 12px 0 0;
+                                    color: #006D77;
+                                    font-weight: bold;
+                                ">
+                                    🦟 Água Parada |
+                                    Monitoramento jornalístico automatizado
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+
+    </table>
+
+</body>
+
+</html>
